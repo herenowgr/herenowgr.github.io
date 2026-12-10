@@ -94,7 +94,12 @@ async function serve(request, url) {
     login.searchParams.set('next', url.pathname + url.search);
     return Response.redirect(login.href, 302);
   }
-  const headers = { 'Content-Type': entry.type, 'Content-Length': String(entry.size), 'Cache-Control': 'private, no-store' };
+  const headers = {
+    'Content-Type': entry.type,
+    'Content-Length': String(entry.size),
+    'Cache-Control': 'private, no-store',
+    'X-Robots-Tag': 'noindex, nofollow, noarchive, nosnippet, noimageindex'
+  };
   if (request.method === 'HEAD') return new Response(null, {headers});
   const data = await decrypt(entry, known.key, path);
   const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get('Range') || '');
@@ -110,7 +115,8 @@ async function serve(request, url) {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (url.origin !== location.origin || url.pathname.startsWith('/payload/') ||
-      url.pathname === '/access.js' || url.pathname === '/access-sw.js' || url.pathname === '/favicon.png') return;
+      url.pathname === '/access.js' || url.pathname === '/access-sw.js' ||
+      url.pathname === '/favicon.png' || url.pathname === '/robots.txt') return;
   event.respondWith(serve(event.request, url).catch(() => new Response('Το αρχείο δεν είναι διαθέσιμο.', {status:503})));
 });
 
