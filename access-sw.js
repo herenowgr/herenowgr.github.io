@@ -110,8 +110,8 @@ async function serve(request, url) {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (url.origin !== location.origin || url.pathname.startsWith('/payload/') ||
-      url.pathname === '/access.js' || url.pathname === '/access-sw.js') return;
+      url.pathname === '/access.js' || url.pathname === '/access-sw.js' || url.pathname === '/favicon.png') return;
   event.respondWith(serve(event.request, url).catch(() => new Response('Το αρχείο δεν είναι διαθέσιμο.', {status:503})));
 });
 
-// Publication 7a1c5b8f2774b21cee7c43fa559263e0d83d407ba49e3719e53fc921b22354df
+// Publication 4ceae66b3c0732d786b712be4e8502190026c6570426460e62c28537e85b3bf8
