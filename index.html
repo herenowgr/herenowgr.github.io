@@ -3,11 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Καφενείον η Γνώσις</title>
-  <script>location.replace('https://here-study.null-2d4.workers.dev/' + location.hash);</script>
-  <noscript><meta http-equiv="refresh" content="0; url=https://here-study.null-2d4.workers.dev/"></noscript>
+  <title>Είσοδος | Καφενείον η Γνώσις</title>
+  <script defer src="/access.js"></script>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.25rem;
+      background: #fff; color: #242328; font: 1.0625rem/1.65 "Segoe UI", system-ui, sans-serif }
+    main { width: min(100%, 28rem); padding: clamp(1.25rem, 5vw, 2rem); border: 1px solid #dfdee4; border-radius: 12px }
+    h1 { font-size: 1.55rem; line-height: 1.2; margin: 0 0 1.25rem; border-inline-start: 4px solid #f5c34e; padding-inline-start: .65rem }
+    label { display: block; font-weight: 650; margin-bottom: .35rem }
+    input, button { width: 100%; min-height: 44px; padding: .5rem .75rem; font: inherit; border: 1px solid #96939f; border-radius: 8px }
+    button { margin-top: .75rem; border-color: #b38a2c; background: #fff3d4; color: inherit; font-weight: 650 }
+    button:enabled { cursor: pointer }
+    :focus-visible { outline: 3px solid #765300; outline-offset: 3px }
+    #message { color: #7a2929 }
+    #message:empty { display: none }
+  </style>
 </head>
 <body>
-  <p>Μετάβαση στο <a href="https://here-study.null-2d4.workers.dev/">Καφενείον η Γνώσις</a>.</p>
+  <main>
+    <h1>Καφενείον η Γνώσις</h1>
+    <form id="access-form">
+      <label for="password">Κωδικός</label>
+      <p role="status" id="message"></p>
+      <input id="password" type="password" autocomplete="current-password" maxlength="256" enterkeyhint="go" required>
+      <button type="submit" disabled>Είσοδος</button>
+    </form>
+    <noscript>Χρειάζεται JavaScript για να ανοίξει το υλικό μελέτης.</noscript>
+  </main>
 </body>
 </html>
