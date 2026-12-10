@@ -109,4 +109,4 @@ self.addEventListener('fetch', event => {
   event.respondWith(serve(event.request, url).catch(() => new Response('Το αρχείο δεν είναι διαθέσιμο.', {status:503})));
 });
 
-// Publication 90cbf162a3301dd6710af43ae2a22beae9879945c63625d87baa9f627ad307f0
+// Publication 2aef7809db03c9391dbb4406950c3221e9ccf21b77b90f4ec10b5589f5feba01
