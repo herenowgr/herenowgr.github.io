@@ -3,14 +3,22 @@ const password = document.querySelector('#password');
 const button = form.querySelector('button');
 const message = document.querySelector('#message');
 
-function destination() {
+function openStudy(result) {
   const url = new URL(location.href);
-  const direct = url.pathname.startsWith('/study/') ? url.pathname + url.search : '/study/';
+  const home = result.rootHome ? '/' : '/study/';
+  const direct = url.pathname.startsWith('/study/') && url.pathname !== '/study/' ?
+    url.pathname + url.search : home;
+  const next = url.searchParams.get('next') || direct;
   let requested;
-  try { requested = new URL(url.searchParams.get('next') || direct, location.origin); }
-  catch { return '/study/' + location.hash; }
-  return requested.origin === location.origin && requested.pathname.startsWith('/study/') ?
-    requested.pathname + requested.search + location.hash : '/study/' + location.hash;
+  try { requested = new URL(next, location.origin); }
+  catch { requested = new URL(home, location.origin); }
+  if (requested.origin !== location.origin ||
+      (!result.rootHome && !requested.pathname.startsWith('/study/'))) {
+    requested = new URL(home, location.origin);
+  }
+  requested.hash = url.hash;
+  if (requested.href === url.href) location.reload();
+  else location.replace(requested.href);
 }
 
 function listenForWorker() {
@@ -36,9 +44,10 @@ function ask(worker, payload) {
 async function setup() {
   await navigator.serviceWorker.register('/access-sw.js', { updateViaCache: 'none' });
   await navigator.serviceWorker.ready;
-  const worker = await listenForWorker();
-  if (await ask(worker, { type: 'status' })) {
-    location.replace(destination());
+  await listenForWorker();
+  const status = await ask(navigator.serviceWorker.controller, { type: 'status', rootHome: true });
+  if (status === true || status?.allowed) {
+    openStudy(status);
     return;
   }
   button.disabled = false;
@@ -47,9 +56,10 @@ async function setup() {
     button.disabled = true;
     message.textContent = '';
     try {
-      if (await ask(worker, { type: 'unlock', password: password.value })) {
+      const result = await ask(navigator.serviceWorker.controller, { type: 'unlock', password: password.value, rootHome: true });
+      if (result === true || result?.allowed) {
         password.value = '';
-        location.replace(destination());
+        openStudy(result);
         return;
       }
       message.textContent = 'Ο κωδικός δεν αναγνωρίστηκε.';

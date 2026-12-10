@@ -69,27 +69,31 @@ async function unlock(manifest, password) {
 }
 
 self.addEventListener('message', event => {
-  const { type, password } = event.data || {};
+  const { type, password, rootHome } = event.data || {};
   const port = event.ports[0];
   if (!port || (type !== 'status' && type !== 'unlock')) return;
   event.waitUntil((async () => {
     const manifest = await catalog();
-    port.postMessage(type === 'status' ? Boolean(await currentSession(manifest)) : await unlock(manifest, password));
+    const allowed = type === 'status' ? Boolean(await currentSession(manifest)) : await unlock(manifest, password);
+    port.postMessage(rootHome ? { allowed, rootHome: true } : allowed);
   })().catch(() => port.postMessage(false)));
 });
 
 async function serve(request, url) {
+  const legacy = url.pathname.startsWith(prefix);
+  if (url.pathname === '/study' || url.pathname === prefix) return Response.redirect(new URL('/', url), 302);
   const manifest = await catalog();
+  const path = decodeURIComponent(url.pathname.slice(legacy ? prefix.length : 1)) || 'index.html';
+  const entry = Object.hasOwn(manifest.files, path) ? manifest.files[path] : null;
+  if (!entry) return legacy ? new Response(null, {status:404}) : fetch(request);
   const known = await currentSession(manifest);
   if (!known) {
+    if (path === 'index.html' && !legacy) return fetch(request);
     if (request.mode !== 'navigate') return new Response(null, {status:401});
     const login = new URL('/', url);
-    if (url.pathname !== prefix) login.searchParams.set('next', url.pathname + url.search);
+    login.searchParams.set('next', url.pathname + url.search);
     return Response.redirect(login.href, 302);
   }
-  const path = decodeURIComponent(url.pathname.slice(prefix.length)) || 'index.html';
-  const entry = Object.hasOwn(manifest.files, path) ? manifest.files[path] : null;
-  if (!entry) return new Response(null, {status:404});
   const headers = { 'Content-Type': entry.type, 'Content-Length': String(entry.size), 'Cache-Control': 'private, no-store' };
   if (request.method === 'HEAD') return new Response(null, {headers});
   const data = await decrypt(entry, known.key, path);
@@ -105,8 +109,9 @@ async function serve(request, url) {
 
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-  if (url.origin !== location.origin || !url.pathname.startsWith(prefix)) return;
+  if (url.origin !== location.origin || url.pathname.startsWith('/payload/') ||
+      url.pathname === '/access.js' || url.pathname === '/access-sw.js') return;
   event.respondWith(serve(event.request, url).catch(() => new Response('Το αρχείο δεν είναι διαθέσιμο.', {status:503})));
 });
 
-// Publication 2aef7809db03c9391dbb4406950c3221e9ccf21b77b90f4ec10b5589f5feba01
+// Publication b71fd10c5dbebd53146b8aa042217e77ee0fce8e85ad9f1c61fd427c546d8304
